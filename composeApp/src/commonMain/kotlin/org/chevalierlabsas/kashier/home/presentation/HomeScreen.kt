@@ -28,6 +28,17 @@ fun HomeScreen() {
     val selectedItems = remember { mutableStateListOf<Item>() }
     var showSelectedItem by remember { mutableStateOf(true) }
     var showAllItem by remember { mutableStateOf(true) }
+    var searchQuery by remember { mutableStateOf("") }
+    val allItems = remember { DummyDataSource().getData() }
+    val filteredItems = remember(searchQuery) {
+        if (searchQuery.isEmpty()) {
+            allItems
+        } else {
+            allItems.filter { item ->
+                item.name.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -108,7 +119,24 @@ fun HomeScreen() {
                     }
                 )
             }
-            items(DummyDataSource().getData()) { item ->
+            item {
+                AnimatedVisibility(
+                    visible = showAllItem,
+                    enter = expandVertically(),
+                    exit = shrinkVertically()
+                ) {
+                    SearchBar(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        query = searchQuery,
+                        onQueryChange = { query ->
+                            searchQuery = query
+                        },
+                    )
+                }
+            }
+            items(filteredItems) { item ->
                 AnimatedVisibility(
                     visible = showAllItem,
                     enter = fadeIn(),

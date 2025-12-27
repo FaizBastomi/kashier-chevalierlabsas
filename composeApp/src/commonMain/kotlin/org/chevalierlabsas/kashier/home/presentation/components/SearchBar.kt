@@ -20,11 +20,13 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun SearchBar(
     modifier: Modifier = Modifier,
+    query: String,
+    onQueryChange: (query: String) -> Unit,
 ) {
     OutlinedTextField(
         modifier = modifier,
-        value = "",
-        onValueChange = { },
+        value = query,
+        onValueChange = { onQueryChange(it) },
         placeholder = {
             Text(stringResource(Res.string.searchbar_hint))
         },
@@ -52,7 +54,9 @@ fun SearchBar(
 fun SearchBarPreview() {
     Surface {
         SearchBar(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
+            query = "",
+            onQueryChange = {}
         )
     }
 }
