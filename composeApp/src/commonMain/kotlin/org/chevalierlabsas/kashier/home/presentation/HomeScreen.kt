@@ -14,31 +14,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kashier.composeapp.generated.resources.*
-import org.chevalierlabsas.kashier.home.data.DummyDataSource
-import org.chevalierlabsas.kashier.home.domain.Item
 import org.chevalierlabsas.kashier.home.presentation.components.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
-
-    var totalPrice by remember { mutableStateOf(0.00) }
-    val selectedItems = remember { mutableStateListOf<Item>() }
-    var showSelectedItem by remember { mutableStateOf(true) }
-    var showAllItem by remember { mutableStateOf(true) }
-    var searchQuery by remember { mutableStateOf("") }
-    val allItems = remember { DummyDataSource().getData() }
-    val filteredItems = remember(searchQuery) {
-        if (searchQuery.isEmpty()) {
-            allItems
-        } else {
-            allItems.filter { item ->
-                item.name.contains(searchQuery, ignoreCase = true)
-            }
-        }
-    }
+fun HomeScreen(
+    state: HomeState,
+    onEvent: (HomeEvent) -> Unit
+) {
 
     Scaffold(
         topBar = {
@@ -63,7 +48,7 @@ fun HomeScreen() {
             item {
                 TotalPriceHeader(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    totalPrice = totalPrice
+                    totalPrice = state.totalPrice
                 )
             }
             item {
@@ -78,15 +63,15 @@ fun HomeScreen() {
                 CustomDivider(
                     modifier = Modifier.padding(start = 16.dp, end = 4.dp),
                     label = stringResource(Res.string.selected_item_label),
-                    visible = showSelectedItem,
+                    visible = state.showSelectedItem,
                     onAction = { visible ->
-                        showSelectedItem = visible
+                        onEvent(HomeEvent.OnSelectedItemVisibilityChange(visible))
                     }
                 )
             }
             item {
                 AnimatedVisibility(
-                    visible = showSelectedItem,
+                    visible = state.showSelectedItem,
                     enter = expandVertically(),
                     exit = shrinkVertically()
                 ) {
@@ -95,11 +80,10 @@ fun HomeScreen() {
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         content = {
-                            selectedItems.map { item ->
+                            state.selectedItems.map { item ->
                                 SelectedItemChip(
                                     onRemove = {
-                                        selectedItems.remove(item)
-                                        totalPrice -= item.price
+                                        onEvent(HomeEvent.OnRemoveItem(item))
                                     },
                                     item = item,
                                     modifier = Modifier.padding(horizontal = 4.dp),
@@ -113,15 +97,15 @@ fun HomeScreen() {
                 CustomDivider(
                     modifier = Modifier.padding(start = 16.dp, end = 4.dp),
                     label = stringResource(Res.string.all_item_label),
-                    visible = showAllItem,
+                    visible = state.showAllItem,
                     onAction = { visible ->
-                        showAllItem = visible
+                        onEvent(HomeEvent.OnAllItemVisibilityChange(visible))
                     }
                 )
             }
             item {
                 AnimatedVisibility(
-                    visible = showAllItem,
+                    visible = state.showAllItem,
                     enter = expandVertically(),
                     exit = shrinkVertically()
                 ) {
@@ -129,16 +113,16 @@ fun HomeScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
-                        query = searchQuery,
+                        query = state.searchQuery,
                         onQueryChange = { query ->
-                            searchQuery = query
+                            onEvent(HomeEvent.OnSearchQueryChange(query))
                         },
                     )
                 }
             }
-            items(filteredItems) { item ->
+            items(state.items) { item ->
                 AnimatedVisibility(
-                    visible = showAllItem,
+                    visible = state.showAllItem,
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
@@ -147,8 +131,7 @@ fun HomeScreen() {
                         item = item,
                         onEdit = { },
                         onAdd = {
-                            selectedItems.add(item)
-                            totalPrice += item.price
+                            onEvent(HomeEvent.OnAddItem(item))
                         }
                     )
                 }
@@ -160,5 +143,8 @@ fun HomeScreen() {
 @Preview
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen()
+    HomeScreen(
+        state = HomeState(),
+        onEvent = {}
+    )
 }
