@@ -22,7 +22,12 @@ class HomeViewModel : ViewModel() {
             is HomeEvent.OnSearchQueryChange -> updateQuery(event.query)
             HomeEvent.OnSearchQuerySubmit -> search()
             is HomeEvent.OnSelectedItemVisibilityChange -> setSelectedItemVisibility(event.isVisible)
+            is HomeEvent.OnShowBottomSheet -> showBottomSheet(event.show)
         }
+    }
+
+    private fun showBottomSheet(show: Boolean) {
+        _state.update { it.copy(showBottomSheet = show) }
     }
 
     private fun addItem(item: Item) {
@@ -41,6 +46,7 @@ class HomeViewModel : ViewModel() {
     private fun saveTransaction() {
         TODO("Save Data to API.")
     }
+
     private fun removeItem(item: Item) {
         _state.update {
             it.copy(

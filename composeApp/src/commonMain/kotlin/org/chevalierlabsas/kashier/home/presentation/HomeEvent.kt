@@ -10,4 +10,5 @@ sealed interface HomeEvent {
     data class OnAddItem(val item: Item) : HomeEvent
     data class OnRemoveItem(val item: Item) : HomeEvent
     data object OnSaveTransaction : HomeEvent
+    data class OnShowBottomSheet(val show: Boolean) : HomeEvent
 }

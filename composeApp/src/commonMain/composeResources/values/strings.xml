@@ -5,5 +5,12 @@
     <string name="total_price_label">Total Harga</string>
     <string name="add_item_fab_label">Buat Barang</string>
     <string name="selected_item_label">Barang terpilih</string>
-    <string name="all_item_label">Semua barang</string>
+    <string name="all_item_label">Semua Barang</string>
+    <string name="selected_no_item">Tidak ada barang dipilih</string>
+    <string name="bottom_sheet_edit_title">Edit Barang</string>
+    <string name="bottom_sheet_add_title">Tambah Barang</string>
+    <string name="bottom_sheet_field_name">Nama Barang</string>
+    <string name="bottom_sheet_field_price">Harga Barang</string>
+    <string name="bottom_sheet_field_price_hint">000,00</string>
+    <string name="bottom_sheet_field_rupiah_prefix">Rp.</string>
 </resources>

@@ -10,8 +10,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kashier.composeapp.generated.resources.*
 import org.chevalierlabsas.kashier.home.presentation.components.*
@@ -24,7 +25,6 @@ fun HomeScreen(
     state: HomeState,
     onEvent: (HomeEvent) -> Unit
 ) {
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -35,13 +35,26 @@ fun HomeScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { TODO("Add Item.") },
+                onClick = {
+                    onEvent(HomeEvent.OnShowBottomSheet(true))
+                },
                 containerColor = MaterialTheme.colorScheme.tertiary,
                 text = { Text(text = stringResource(Res.string.add_item_fab_label)) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = stringResource((Res.string.add_item_fab_label))) }
             )
         }
     ) { paddingValues ->
+        if (state.showBottomSheet) {
+            ItemBottomSheet(
+                itemId = state.itemId,
+                itemName = state.itemName,
+                itemPrice = state.itemPrice,
+                onItemNameChange = {},
+                onItemPriceChange = {},
+                onSubmit = {},
+                onDismissRequest = { onEvent(HomeEvent.OnShowBottomSheet(false)) }
+            )
+        }
         LazyColumn(
             contentPadding = paddingValues,
         ) {
@@ -80,14 +93,23 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         content = {
-                            state.selectedItems.map { item ->
-                                SelectedItemChip(
-                                    onRemove = {
-                                        onEvent(HomeEvent.OnRemoveItem(item))
-                                    },
-                                    item = item,
-                                    modifier = Modifier.padding(horizontal = 4.dp),
+                            if (state.selectedItems.isEmpty()) {
+                                Text(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    text = stringResource(Res.string.selected_no_item),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    textAlign = TextAlign.Center
                                 )
+                            } else {
+                                state.selectedItems.map { item ->
+                                    SelectedItemChip(
+                                        onRemove = {
+                                            onEvent(HomeEvent.OnRemoveItem(item))
+                                        },
+                                        item = item,
+                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                    )
+                                }
                             }
                         }
                     )
