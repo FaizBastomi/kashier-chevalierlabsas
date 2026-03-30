@@ -9,12 +9,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kashier.composeapp.generated.resources.*
+import org.chevalierlabsas.kashier.core.navigation.HistoryDestination
 import org.chevalierlabsas.kashier.home.presentation.components.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -23,13 +25,24 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun HomeScreen(
     state: HomeState,
-    onEvent: (HomeEvent) -> Unit
+    onEvent: (HomeEvent) -> Unit,
+    onNavigate: (Any) -> Unit
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(text = stringResource(Res.string.app_name))
+                },
+                actions = {
+                    IconButton(
+                        onClick = { onNavigate(HistoryDestination) }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.History,
+                            contentDescription = stringResource(Res.string.history_topbar)
+                        )
+                    }
                 }
             )
         },
@@ -167,6 +180,7 @@ fun HomeScreen(
 fun HomeScreenPreview() {
     HomeScreen(
         state = HomeState(),
-        onEvent = {}
+        onEvent = {},
+        onNavigate = {}
     )
 }

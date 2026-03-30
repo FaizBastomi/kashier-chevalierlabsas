@@ -13,4 +13,6 @@
     <string name="bottom_sheet_field_price">Harga Barang</string>
     <string name="bottom_sheet_field_price_hint">000,00</string>
     <string name="bottom_sheet_field_rupiah_prefix">Rp.</string>
+    <string name="history_topbar">Riwayat Transaksi</string>
+    <string name="navigate_back">Kembali</string>
 </resources>
