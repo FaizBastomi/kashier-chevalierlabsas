@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import org.chevalierlabsas.kashier.core.navigation.HistoryDestination
 import org.chevalierlabsas.kashier.core.navigation.HomeDestination
 import org.chevalierlabsas.kashier.history.presentation.HistoryScreen
+import org.chevalierlabsas.kashier.history.presentation.HistoryViewModel
 import org.chevalierlabsas.kashier.home.presentation.HomeScreen
 import org.chevalierlabsas.kashier.home.presentation.HomeViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -34,7 +35,10 @@ fun App() {
                 )
             }
             composable<HistoryDestination> {
+                val viewModel = viewModel<HistoryViewModel>()
+                val state by viewModel.state.collectAsStateWithLifecycle()
                 HistoryScreen(
+                    state = state,
                     onNavigateBack = { navController.navigateUp() },
                 )
             }
