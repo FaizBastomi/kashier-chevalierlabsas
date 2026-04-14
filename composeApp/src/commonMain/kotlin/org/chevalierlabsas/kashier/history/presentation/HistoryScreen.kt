@@ -1,6 +1,7 @@
 package org.chevalierlabsas.kashier.history.presentation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -20,12 +22,19 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HistoryScreen(
     state: HistoryState,
+    onEvent: (HistoryEvent) -> Unit,
     onNavigateBack: () -> Unit
 ) {
+    LaunchedEffect(state.histories) {
+        if (state.histories.isEmpty()) {
+            onEvent(HistoryEvent.OnLoadData)
+        }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -76,6 +85,7 @@ fun HistoryScreenPreview() {
     Surface {
         HistoryScreen(
             state = HistoryState(),
+            onEvent = {},
             onNavigateBack = {}
         )
     }

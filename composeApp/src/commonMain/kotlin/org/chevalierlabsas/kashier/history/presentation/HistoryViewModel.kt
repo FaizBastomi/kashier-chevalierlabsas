@@ -1,21 +1,37 @@
 package org.chevalierlabsas.kashier.history.presentation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import org.chevalierlabsas.kashier.core.utils.formatMonthToIndonesian
-import org.chevalierlabsas.kashier.history.data.DummyHistoryDataSource
+import org.chevalierlabsas.kashier.history.data.datasource.DummyHistoryDataSource
 import org.chevalierlabsas.kashier.history.domain.History
+import org.chevalierlabsas.kashier.history.domain.repository.HistoryRepository
 import kotlin.collections.groupBy
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-class HistoryViewModel : ViewModel() {
-
-    private val _histories = DummyHistoryDataSource().getHistories()
-    private val _state = MutableStateFlow(HistoryState(histories = groupHistoryByDate(_histories)))
+class HistoryViewModel(private val repository: HistoryRepository) : ViewModel() {
+    private val _state = MutableStateFlow(HistoryState())
     val state = _state.asStateFlow()
+
+    fun onEvent(event: HistoryEvent) {
+        when (event) {
+            HistoryEvent.OnLoadData -> loadData()
+        }
+    }
+    private fun loadData() {
+        viewModelScope.launch {
+            delay(2000)
+            val data = repository.getHistories()
+            _state.update { it.copy(histories = groupHistoryByDate(data)) }
+        }
+    }
 
     @OptIn(ExperimentalTime::class)
     private fun groupHistoryByDate(histories: List<History>): Map<String, List<History>> {
