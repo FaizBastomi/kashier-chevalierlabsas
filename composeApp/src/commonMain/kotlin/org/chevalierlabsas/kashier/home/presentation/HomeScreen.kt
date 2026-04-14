@@ -2,6 +2,7 @@ package org.chevalierlabsas.kashier.home.presentation
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -21,13 +23,19 @@ import org.chevalierlabsas.kashier.home.presentation.components.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     state: HomeState,
     onEvent: (HomeEvent) -> Unit,
     onNavigate: (Any) -> Unit
 ) {
+    LaunchedEffect(state.items) {
+        if (state.items.isEmpty()) {
+            onEvent(HomeEvent.OnLoadData)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(

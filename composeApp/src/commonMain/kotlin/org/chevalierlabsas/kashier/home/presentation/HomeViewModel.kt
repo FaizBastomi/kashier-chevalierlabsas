@@ -1,16 +1,19 @@
 package org.chevalierlabsas.kashier.home.presentation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.chevalierlabsas.kashier.home.data.DummyDataSource
+import kotlinx.coroutines.launch
+import org.chevalierlabsas.kashier.home.data.datasource.DummyDataSource
 import org.chevalierlabsas.kashier.home.domain.Item
+import org.chevalierlabsas.kashier.home.domain.repository.HomeRepository
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(private val repository: HomeRepository) : ViewModel() {
 
-    private val _items = DummyDataSource().getData()
-    private val _state = MutableStateFlow(HomeState(items = _items))
+    private val _state = MutableStateFlow(HomeState())
     val state = _state.asStateFlow()
 
     fun onEvent(event: HomeEvent) {
@@ -23,6 +26,15 @@ class HomeViewModel : ViewModel() {
             HomeEvent.OnSearchQuerySubmit -> search()
             is HomeEvent.OnSelectedItemVisibilityChange -> setSelectedItemVisibility(event.isVisible)
             is HomeEvent.OnShowBottomSheet -> showBottomSheet(event.show)
+            HomeEvent.OnLoadData -> loadData()
+        }
+    }
+
+    private fun loadData() {
+        viewModelScope.launch {
+            delay(2000)
+            val data = repository.getItems()
+            _state.update { it.copy(items = data) }
         }
     }
 
@@ -63,7 +75,7 @@ class HomeViewModel : ViewModel() {
     private fun updateQuery(query: String) {
         _state.update { it.copy(searchQuery = query) }
         if (state.value.searchQuery.isBlank()) {
-            _state.update { it.copy(items = _items) }
+            loadData()
         } else {
             search()
         }
@@ -79,7 +91,7 @@ class HomeViewModel : ViewModel() {
                 )
             }
         } else {
-            _state.update { it.copy(items = _items) }
+            loadData()
         }
     }
 }

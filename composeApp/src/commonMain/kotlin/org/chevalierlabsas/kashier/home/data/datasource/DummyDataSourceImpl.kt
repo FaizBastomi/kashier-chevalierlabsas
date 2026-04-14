@@ -1,9 +1,9 @@
-package org.chevalierlabsas.kashier.home.data
+package org.chevalierlabsas.kashier.home.data.datasource
 
 import org.chevalierlabsas.kashier.home.domain.Item
 
-class DummyDataSource {
-    fun getData(): List<Item> = listOf(
+class DummyDataSourceImpl : DummyDataSource {
+    override fun getData(): List<Item> = listOf(
         Item(
             id = 1,
             userId = 1,
@@ -46,6 +46,5 @@ class DummyDataSource {
             name = "Item 7",
             price = 700000.0
         )
-
     )
 }
