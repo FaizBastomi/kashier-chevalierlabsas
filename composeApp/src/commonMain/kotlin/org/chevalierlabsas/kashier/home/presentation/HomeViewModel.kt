@@ -3,17 +3,18 @@ package org.chevalierlabsas.kashier.home.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.chevalierlabsas.kashier.home.domain.Item
 import org.chevalierlabsas.kashier.home.domain.repository.HomeRepository
 
 class HomeViewModel(private val repository: HomeRepository) : ViewModel() {
 
+    private val _userName = repository.getUser()
     private val _state = MutableStateFlow(HomeState())
-    val state = _state.asStateFlow()
+    val state = combine(_state, _userName) { state, userName ->
+        state.copy(userName = userName)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeState())
 
     fun onEvent(event: HomeEvent) {
         when (event) {
@@ -26,7 +27,12 @@ class HomeViewModel(private val repository: HomeRepository) : ViewModel() {
             is HomeEvent.OnSelectedItemVisibilityChange -> setSelectedItemVisibility(event.isVisible)
             is HomeEvent.OnShowBottomSheet -> showBottomSheet(event.show)
             HomeEvent.OnLoadData -> loadData()
+            HomeEvent.CreateUserName -> createUser()
         }
+    }
+
+    private fun createUser() {
+        viewModelScope.launch { repository.createUser() }
     }
 
     private fun loadData() {

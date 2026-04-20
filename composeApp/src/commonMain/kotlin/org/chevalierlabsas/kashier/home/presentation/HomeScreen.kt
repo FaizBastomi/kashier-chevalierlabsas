@@ -10,10 +10,14 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kashier.composeapp.generated.resources.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.chevalierlabsas.kashier.core.navigation.HistoryDestination
 import org.chevalierlabsas.kashier.home.presentation.components.*
 import org.jetbrains.compose.resources.stringResource
@@ -26,6 +30,22 @@ fun HomeScreen(
     onEvent: (HomeEvent) -> Unit,
     onNavigate: (Any) -> Unit
 ) {
+
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.userName) {
+        delay(500)
+        if (state.userName.isBlank()) {
+            onEvent(HomeEvent.CreateUserName)
+        } else {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    message = "Username telah dibuat: " + state.userName
+                )
+            }
+        }
+    }
     LaunchedEffect(state.items) {
         if (state.items.isEmpty()) {
             onEvent(HomeEvent.OnLoadData)
@@ -33,6 +53,7 @@ fun HomeScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {

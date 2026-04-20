@@ -12,4 +12,5 @@ sealed interface HomeEvent {
     data object OnSaveTransaction : HomeEvent
     data object OnLoadData : HomeEvent
     data class OnShowBottomSheet(val show: Boolean) : HomeEvent
+    data object CreateUserName : HomeEvent
 }
