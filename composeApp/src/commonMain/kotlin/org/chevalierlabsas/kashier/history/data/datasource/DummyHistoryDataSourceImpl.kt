@@ -10,7 +10,7 @@ import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
 class DummyHistoryDataSourceImpl : DummyHistoryDataSource {
-    val today = Clock.System.todayIn(TimeZone.Companion.currentSystemDefault())
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
     override fun getHistories(): List<History> = listOf(
         History(
@@ -19,27 +19,27 @@ class DummyHistoryDataSourceImpl : DummyHistoryDataSource {
             totalPrices = 100000.0,
         ),
         History(
-            date = today.minus(1, DateTimeUnit.Companion.DAY).toString(),
+            date = today.minus(1, DateTimeUnit.DAY).toString(),
             totalItems = 1,
             totalPrices = 200000.0,
         ),
         History(
-            date = today.minus(6, DateTimeUnit.Companion.DAY).toString(),
+            date = today.minus(6, DateTimeUnit.DAY).toString(),
             totalItems = 3,
             totalPrices = 700000.0
         ),
         History(
-            date = today.minus(2, DateTimeUnit.Companion.WEEK).toString(),
+            date = today.minus(2, DateTimeUnit.WEEK).toString(),
             totalItems = 5,
             totalPrices = 1100000.0
         ),
         History(
-            date = today.minus(1, DateTimeUnit.Companion.MONTH).toString(),
+            date = today.minus(1, DateTimeUnit.MONTH).toString(),
             totalItems = 1,
             totalPrices = 100000.0
         ),
         History(
-            date = today.minus(1, DateTimeUnit.Companion.YEAR).toString(),
+            date = today.minus(1, DateTimeUnit.YEAR).toString(),
             totalItems = 4,
             totalPrices = 750000.0
         )
